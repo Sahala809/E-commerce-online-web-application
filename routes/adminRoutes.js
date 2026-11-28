@@ -32,6 +32,18 @@ import {
     deleteCategory
 } from "../controllers/adminController/categoryManagemant.js";
 
+
+import {
+    loadBrands,
+    loadAddBrand,
+    addBrand,
+    loadEditBrand,
+    editBrand,
+    toggleBrandStatus,
+    deleteBrand
+} from "../controllers/adminController/brandManagement.js"
+
+
 import {
     loadProduct,
     loadAddProduct,
@@ -60,15 +72,6 @@ import {
     rejectReturnRequest
 } from "../controllers/adminController.js"
 
-import {
-    loadBrands,
-    loadAddBrand,
-    createBrand,
-    loadEditBrand,
-    editBrand,
-    toggleBrandStatus,
-    deleteBrand
-} from "../controllers/adminController.js"
 
 import {
     generateInvoice
@@ -116,6 +119,24 @@ router.post("/category/add", isAdminLogin, noCache, addCategory)
 router.get("/category/edit/:id", isAdminLogin, noCache, loadEditCategory)
 router.patch('/category/edit/:id', isAdminLogin, noCache, editCategory)
 router.delete('/category/:id', isAdminLogin, noCache , deleteCategory)
+
+
+router.get("/brands", noCache, isAdminLogin, loadBrands);
+router.get("/brands/add", noCache, isAdminLogin, loadAddBrand);
+router.post("/brands/add",
+    isAdminLogin,
+    brandUpload.single("brandImage"),
+    addBrand
+);
+router.get("/brands/edit/:brandId", isAdminLogin, noCache, loadEditBrand);
+router.patch(
+    "/brands/edit/:brandId",
+    isAdminLogin,
+    brandUpload.single("brandImage"),
+    editBrand
+);
+router.post("/brands/toggle-status/:brandId", isAdminLogin, toggleBrandStatus);
+router.delete("/brands/delete/:brandId", isAdminLogin, deleteBrand);
 
 router.get("/products", loadProduct)
 router.get("/products/add", loadAddProduct)
@@ -176,36 +197,6 @@ router.post(
     "/orders/item/:orderItemId/status",
     isAdminLogin,
     updateOrderItemStatus
-);
-
-router.get("/brands", noCache, isAdminLogin, loadBrands);
-router.get("/brands/add", noCache,isAdminLogin, loadAddBrand);
-
-router.post("/brands/add",
-    isAdminLogin,
-    brandUpload.single("brandImage"),
-    createBrand
-);
-
-router.get("/brands/edit/:brandId",isAdminLogin,noCache,loadEditBrand);
-
-router.patch(
-    "/brands/edit/:brandId",
-    isAdminLogin,
-    brandUpload.single("brandImage"),
-    editBrand
-);
-
-router.post(
-    "/brands/toggle-status/:brandId",
-    isAdminLogin,
-    toggleBrandStatus
-);
-
-router.delete(
-    "/brands/delete/:brandId",
-    isAdminLogin,
-    deleteBrand
 );
 
 

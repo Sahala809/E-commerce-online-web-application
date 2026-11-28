@@ -1,8 +1,8 @@
 import Brand from "../../models/brandModel.js";
 
 
-// CREATE BRAND
-export const createBrandService = async (
+
+export const addBrandService = async (
     brandName,
     description,
     brandImage
@@ -69,17 +69,46 @@ export const createBrandService = async (
 };
 
 
-// GET ALL BRANDS
-export const getBrandsService = async () => {
+
+export const loadBrandsService = async ({page, search}) => {
+    
+    const limit = 5;
+    
     try {
 
+        const filter = search
+            ? { brandName: { $regex: search, $options: "i" } }
+            : {};
+
+        const totalBrands = await Brand.countDocuments();
+        const activeBrands = await Brand.countDocuments({ isActive: true });
+        const inactiveBrands = await Brand.countDocuments({ isActive: false });
+        
+        
+        const totalPages = Math.ceil(totalBrands / limit);
+
+        page = Math.max(
+            1,
+            Math.min(Number(page) || 1, totalPages || 1)
+        );
+
+        const skip = (page - 1) * limit;
+
         const brands = await Brand
-            .find()
-            .sort({ createdAt: -1 });
+            .find(filter)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
         return {
             success: true,
-            brands
+            brands,
+            page,
+            totalPages,
+            totalBrands,
+            activeBrands,
+            inactiveBrands,
+            search
         };
 
     } catch (error) {
@@ -95,7 +124,7 @@ export const getBrandsService = async () => {
 };
 
 
-// GET BRAND BY ID
+
 export const getBrandByIdService = async (brandId) => {
     try {
 
