@@ -70,12 +70,12 @@ import {
     loadReturnRequests,
     approveReturnRequest,
     rejectReturnRequest
-} from "../controllers/adminController.js"
+} from "../controllers/adminController/orderManagement.js";
 
 
 import {
     generateInvoice
-} from "../controllers/adminController.js"
+} from "../controllers/adminController/orderManagement.js";
 
 import {
     getCoupons,
