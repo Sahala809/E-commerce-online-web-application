@@ -182,7 +182,7 @@ export const resetPasswordService = async (req, res) => {
 
     const user = await User.findOne({
         email: email.trim().toLowerCase()
-    }).lean();
+    });
 
     if (!user) {
 

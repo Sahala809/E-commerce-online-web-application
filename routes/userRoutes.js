@@ -3,13 +3,16 @@ import passport from "passport";
 import nocache from "nocache";
 
 import {
-    googleCallback,
-    loadHome,
     loadSignup,
     signup,
     loadVerifyOtp,
     verifyOtp,
     resendOtp,
+    googleCallback
+} from "../controllers/userController/signUp.js";
+
+
+import {
     loadLogin,
     login,
     logout,
@@ -20,7 +23,14 @@ import {
     resendForgotPasswordOtp,
     loadResetPassword,
     resetPassword
-} from "../controllers/userController.js";
+} from "../controllers/userController/login.js";
+
+
+import {
+    
+    loadHome
+    
+} from "../controllers/userController/userHome.js";
 
 import { isLogin } from "../middleware/userAuth.js";
 import { noCache } from "../middleware/noCache.js";
