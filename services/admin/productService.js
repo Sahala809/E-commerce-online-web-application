@@ -2,14 +2,20 @@
 import Category from "../../models/categoryModel.js"
 import Product from "../../models/productModel.js"
 import Variant from "../../models/variantModel.js"
+import Brand from "../../models/brandModel.js"
+
+
+
 import { 
     validateAddProduct,
     validateAddVariant,
     validateEditVariant
- } from "./validationService.js"
+} from "./validationService.js"
 
-export const loadProductService = async (page, limit, search) => {
 
+export const loadProductService = async (page, search) => {
+
+    const limit = 5;
     const skip = (page - 1) * limit
 
     const filter = {}
@@ -58,7 +64,29 @@ export const loadProductService = async (page, limit, search) => {
     }
 }
 
-export const addProductService = async (req,res) => {
+
+export const loadAddProductService = async () => {
+
+    
+    const categories = await Category.find({
+        isActive: true
+    });
+
+    
+    const brands = await Brand.find({
+        isActive: true
+    }).sort({ brandName: 1 });
+
+    
+    return {
+        categories,
+        brands
+    };
+};
+
+
+
+export const addProductService = async (body) => {
 
     const {
         productName,
@@ -66,11 +94,18 @@ export const addProductService = async (req,res) => {
         categoryId,
         brandId,
         isActive
-    } = req.body
+    } = body
 
-    const errors = validateAddProduct(req.body)
+    const errors = validateAddProduct(body)
 
-    const name = productName.trim();
+    if (Object.keys(errors).length > 0) {
+        return {
+            success: false,
+            errors
+        };
+    }
+
+    const name = productName?.trim();
 
     const existingProduct = await Product.findOne({
         productName: {
@@ -106,10 +141,53 @@ export const addProductService = async (req,res) => {
     }
 }
 
+
+
+export const loadAddVariantService = async (productId, page) => {
+
+    
+    const limit = 5;
+    const skip = (page - 1) * limit;
+
+    
+    const product = await Product.findById(productId)
+        .populate("categoryId");
+
+    if (!product) {
+    return {
+        success: false,
+        message: "Product not found."
+    };
+}
+
+    
+    const variants = await Variant.find({ productId })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    
+    const totalVariants = await Variant.countDocuments({
+        productId
+    });
+
+   
+    const totalPages = Math.ceil(totalVariants / limit);
+
+    return {
+        success:true,
+        product,
+        variants,
+        totalVariants,
+        totalPages,
+        limit,
+        skip
+    };
+};
+
+
 export const addVariantService = async (productId,body,files) => {
-    console.log("REQ BODY:", body);
-    console.log("REQ FILES:", files);
-    console.log("REQ PARAMS:", productId);
+   
 
     const { 
         color,
@@ -168,10 +246,7 @@ const errors = {};
     // Color is already handled above
     delete validationErrors.color;
 
-    Object.assign(
-        errors,
-        validationErrors
-    );
+    Object.assign(errors, validationErrors);
 
     if (Object.keys(errors).length > 0) {
         return {
@@ -187,30 +262,6 @@ const errors = {};
     }
 
     
-    const normalizedColor = color?.trim().toLowerCase();
-
-    const existingVariant = await Variant.findOne({
-        productId,
-        color: {
-            $regex: `^${normalizedColor}$`,
-            $options: "i"
-        }
-    });
-
-    if (existingVariant) {
-        return {
-            success: false,
-            errors: {
-                color: "This color already exists for this product."
-            },
-            uploadedImages: files || []
-        };
-    }
-
-     
-
-    
-
     // Start with existing images if any
     let images = existingImages
         ? Array.isArray(existingImages)
@@ -253,9 +304,35 @@ const errors = {};
 
 }
 
-export const editProductService = async(req, res) => {
-    const   productId  = req.params.id
 
+
+
+export const loadEditProductService = async (productId) => {
+
+    
+    const product = await Product.findById(productId);
+
+    if (!product) {
+        return {
+            success: false,
+            message: "Product not found."
+        };
+    }
+
+    
+    const categories = await Category.find({
+        isActive: true
+    });
+
+    return {
+        success: true,
+        product,
+        categories
+    };
+};
+
+
+export const editProductService = async(productId, body) => {
     
     const {
         productName,
@@ -263,9 +340,9 @@ export const editProductService = async(req, res) => {
         brandId,
         description,
         isActive
-    } = req.body
+    } = body
 
-    const errors = validateAddProduct(req.body)
+    const errors = validateAddProduct(body)
 
     const name = productName?.trim();
 
@@ -316,11 +393,10 @@ export const editProductService = async(req, res) => {
 
 }
 
-export const deleteProductService = async (req) => {
+export const deleteProductService = async (productId) => {
 
-    const { id } = req.params;
 
-    const product = await Product.findById(id);
+    const product = await Product.findById(productId);
 
     if (!product) {
         return {
@@ -329,9 +405,9 @@ export const deleteProductService = async (req) => {
         };
     }
 
-    // Check whether variants exist
+
     const variantExists = await Variant.findOne({
-        productId: id
+        productId: productId
     });
 
     if (variantExists) {
@@ -341,17 +417,39 @@ export const deleteProductService = async (req) => {
         };
     }
 
-    await Product.findByIdAndDelete(id);
+    await Product.findByIdAndDelete(productId);
 
     return {
         success: true
     };
 };
 
+export const loadEditVariantService = async (productId, variantId) => { // CHANGED
 
-export const editVariantService = async (req) => {
+    const product = await Product.findById(productId);
+    const variant = await Variant.findById(variantId);
 
-    const { variantId } = req.params;
+    if (!product || !variant) {
+        return {
+            success: false,
+            message: "Variant not found."
+        };
+    }
+
+    return {
+        success: true,
+        product,
+        variant
+    };
+};
+
+
+export const editVariantService = async (
+    productId,
+    variantId,
+    body,
+    files
+) => {
     
     const {
         color,
@@ -360,33 +458,44 @@ export const editVariantService = async (req) => {
         offerPrice,
         description,
         isActive
-    } = req.body;
+    } = body;
 
-    const errors = validateEditVariant(req.body);
+    const errors = validateEditVariant(body);
+
+    const variant = await Variant.findById(variantId);
+    const product = await Product.findById(productId);
+
+
+    if (!product || !variant || variant.productId.toString() !== productId) { 
+        return {
+            success: false,
+            message: "Variant not found."
+        };
+    }
 
     if (Object.keys(errors).length > 0) {
-
-        const variant = await Variant.findById(variantId);
 
         return {
             success: false,
             errors,
-            variant
+            variant,
+            product
         };
     }
+    const currentOfferPrice = offerPrice;
 
     const updateData = {
         color,
         stock,
         price,
         offerPrice,
-        currentOfferPrice: offerPrice,
+        currentOfferPrice,
         description,
         isActive: isActive === "true"
     };
 
-    if (req.files && req.files.length > 0) {
-        updateData.images = req.files.map(file => file.filename);
+    if (files && files.length > 0) {
+        updateData.images = files.map(file => file.filename);
     }
 
     await Variant.findByIdAndUpdate(variantId, updateData);
@@ -398,9 +507,7 @@ export const editVariantService = async (req) => {
 
 
 
-export const deleteVariantService = async (req) => {
-
-    const { variantId } = req.params;
+export const deleteVariantService = async (variantId) => {
 
     const variant = await Variant.findById(variantId);
 

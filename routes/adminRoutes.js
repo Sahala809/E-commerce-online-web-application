@@ -56,7 +56,7 @@ import {
     loadEditVariant,
     editVariant, 
     deleteVariant
-} from "../controllers/adminController.js"
+} from "../controllers/adminController/productManagement.js";
 
 import { isAdminLogin, isAdminLogout } from "../middleware/adminAuth.js";
 
@@ -103,8 +103,7 @@ import {
 
 router.get("/login", noCache,loadAdminLogin)
 router.post("/login", adminLogin);
- 
-router.get("/logout", isAdminLogin, noCache, adminLogout)
+ router.get("/logout", isAdminLogin, noCache, adminLogout)
 
 router.get("/dashboard", isAdminLogin, noCache, loadDashboard)
 
@@ -138,34 +137,33 @@ router.patch(
 router.post("/brands/toggle-status/:brandId", isAdminLogin, toggleBrandStatus);
 router.delete("/brands/delete/:brandId", isAdminLogin, deleteBrand);
 
-router.get("/products", loadProduct)
-router.get("/products/add", loadAddProduct)
-router.post("/products/add", addProduct)
-router.get("/products/edit/:id", loadEditProduct);
-router.patch("/products/edit/:id", editProduct)
-router.delete("/products/delete/:id", deleteProduct)
-
-router.get("/products/:productId/variants", loadAddVariant)
-
-router.get(
-    "/products/:productId/variants/add",
-    loadAddVariant
-);
+router.get("/products", isAdminLogin, noCache, loadProduct)
+router.get("/products/add", isAdminLogin, noCache, loadAddProduct)
+router.post("/products/add", isAdminLogin, noCache, addProduct)
+router.get("/products/edit/:id", isAdminLogin, noCache, loadEditProduct);
+router.patch("/products/edit/:id", isAdminLogin, noCache, editProduct)
+router.delete("/products/delete/:id", isAdminLogin, noCache, deleteProduct)
+router.get("/products/:productId/variants", isAdminLogin, noCache, loadAddVariant)
+router.get("/products/:productId/variants/add", isAdminLogin, noCache, loadAddVariant);
 router.post(
     "/products/:productId/variants/add",
+    isAdminLogin,
+    noCache,
     upload.array("images", 3),
     addVariant
 );
-
-router.get("/products/:productId/variants/edit/:variantId", loadEditVariant);
+router.get("/products/:productId/variants/edit/:variantId", isAdminLogin, noCache, loadEditVariant);
 router.patch(
   "/products/:productId/variants/edit/:variantId",
+  isAdminLogin,
+  noCache,
   upload.array("images", 5),
   editVariant
 );
-
 router.post(
     "/products/:productId/variants/:variantId/delete",
+    isAdminLogin,
+    noCache,
     deleteVariant
 );
 
