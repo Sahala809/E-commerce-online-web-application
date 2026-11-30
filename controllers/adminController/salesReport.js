@@ -1,16 +1,9 @@
 import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 
-
-
 import { 
     salesReportService
-} from "../services/admin/salesReportService.js";
-
-
-
-
-
+} from "../../services/admin/salesReportService.js";
 
 
 export const loadSalesReport = async (req, res) => {

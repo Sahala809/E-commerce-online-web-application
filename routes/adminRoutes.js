@@ -97,7 +97,7 @@ import {
     loadSalesReport,
     downloadSalesReportExcel,
     downloadSalesReportPDF
-} from "../controllers/adminController.js";
+} from "../controllers/adminController/salesReport.js";
 
 
 
