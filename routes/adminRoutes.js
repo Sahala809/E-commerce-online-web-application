@@ -91,7 +91,7 @@ import {
     editOffer,
     toggleOfferStatus,
     deleteOffer
-} from "../controllers/adminController.js"
+} from "../controllers/adminController/offerManagement.js";
 
 import {
     loadSalesReport,
