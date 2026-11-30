@@ -55,7 +55,7 @@ import {
     editAddress,
     deleteAddress,
     setDefaultAddress
-} from "../controllers/userController.js"
+} from "../controllers/userController/addressManagement.js"
 
 import {
     loadShop,
