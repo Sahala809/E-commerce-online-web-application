@@ -83,7 +83,7 @@ import {
     editCoupon,
     toggleCouponStatus,
     deleteCoupon
-} from "../controllers/adminController.js"
+} from "../controllers/adminController/couponManagement.js";
 
 import {
     getOffers,
