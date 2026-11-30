@@ -45,7 +45,7 @@ import {
     loadVerifyChangeEmailOtp,
     verifyChangeEmailOtp,
     resendChangeEmailOtp
-} from "../controllers/userController.js";
+} from "../controllers/userController/profile.js";
 
 import {
     loadAddressList,
