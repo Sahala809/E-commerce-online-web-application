@@ -69,7 +69,7 @@ import {
     updateCart,
     removeFromCart,
     removeUnavailableCartItem
-} from "../controllers/userController.js"
+} from "../controllers/userController/cart.js";
 
 import {
     loadWishlist,
