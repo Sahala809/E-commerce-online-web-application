@@ -76,7 +76,7 @@ import {
     addToWishlist,
     removeWishlistItem,
     removeFromWishlist
-} from "../controllers/userController.js"
+} from "../controllers/userController/wishlist.js";
 
 import {
     loadCheckout,
