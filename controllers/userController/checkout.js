@@ -1,0 +1,742 @@
+
+import Razorpay from "razorpay";
+
+import Order from "../../models/ordermodel.js";
+import Coupon from "../../models/couponModel.js";
+import Address from "../../models/addressModel.js";
+
+import {
+    placeOrderService,
+    verifyRazorpaySignature
+} from "../../services/orderManagement/orderService.js";
+import {
+    loadCartService
+} from "../../services/cart/cartServices.js";
+
+import {
+    getAvailableCouponsService,
+    validateCouponService
+} from "../../services/coupon/couponService.js" ;
+
+
+
+const razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET
+});
+
+
+
+export const loadCheckout = async (req, res) => {
+    try {
+
+        const userId = req.session.user;
+
+        if (!userId) {
+
+            req.session.errorMessage = "Please login to continue";
+
+            return res.redirect("/user/login");
+        }
+
+
+        const availableCoupons = await Coupon.find({
+                isActive: true,
+                expDate: { $gte: new Date() },
+                $expr: {
+                    $lt: ["$usedCount", "$usageLimit"]
+                },
+                $or: [
+                    { isPublic: true },
+                    { userId: userId }
+                ]
+            }).sort({ createdAt: -1 });
+
+        const carResult = await loadCartService(userId);
+
+        const appliedCoupon = req.session.appliedCoupon || null;
+
+const couponDiscount = appliedCoupon
+    ? Number(appliedCoupon.couponDiscount) || 0
+    : 0;
+
+const finalTotal = Math.max(
+    0,
+    carResult.total - couponDiscount
+);
+
+        if (
+            !carResult.cart ||
+            !carResult.cart.items ||
+            carResult.cart.items.length === 0
+        ) {
+            req.session.errorMessage = "Your cart is empty";
+            return res.redirect("/user/cart");
+        }
+
+        const userAddresses = await Address.findOne({ userId });
+
+        let selectedAddress = null;
+
+        if (
+            userAddresses && 
+            userAddresses.addresses &&
+            userAddresses.addresses.length > 0) {
+
+            if (req.session.checkoutAddressId) {
+
+                selectedAddress = userAddresses.addresses.find(
+                    address =>
+                        address._id.toString() ===
+                        req.session.checkoutAddressId.toString()
+                );
+
+            }
+
+            
+            if (!selectedAddress) {
+                selectedAddress = userAddresses.addresses.find(
+                    address => address.isDefault === true
+                );    
+            }
+
+            if (!selectedAddress) {
+
+                selectedAddress = userAddresses.addresses[0];
+
+            }
+        }
+
+        res.render("user/checkout/checkout",{
+            cart: carResult.cart,
+
+            subtotal: carResult.subtotal,
+            discount: carResult.discount,
+            shippingCharge: carResult.shippingCharge,
+            tax: carResult.tax,
+            total: finalTotal,
+            appliedCoupon,
+            couponDiscount,
+            availableCoupons,
+
+            successMessage: req.session.successMessage,
+            errorMessage: req.session.errorMessage,
+            userAddresses:userAddresses
+                ? userAddresses.addresses
+                : [],
+            
+            selectedAddress,
+
+            activePage: "checkout"
+        });
+
+    } catch (error) {
+
+        console.log("LOAD CHECKOUT ERROR:", error);
+
+         req.session.errorMessage = "Something went wrong";
+         
+        return res.redirect("/user/cart");
+    }
+};
+
+
+export const loadCheckoutAddresses = async (req, res) => {
+    try {
+
+        const userAddresses = await Address.findOne({
+            userId: req.session.user
+        });
+
+        return res.render("user/checkout/selectAddress", {
+
+            userAddresses: userAddresses
+                ? userAddresses.addresses
+                : [],
+
+            selectedAddressId:
+                req.session.checkoutAddressId || null,
+
+            activePage: "checkout"
+        });
+
+    } catch (error) {
+
+        console.log("LOAD CHECKOUT ADDRESSES ERROR:", error);
+
+        return res.redirect("/user/checkout");
+    }
+};
+
+
+export const selectCheckoutAddress = async (req, res) => {
+    try {
+        const userId = req.session.user;
+        const { addressId } = req.body;
+
+        console.log("USER ID:", userId);
+        console.log("SELECTED ADDRESS ID:", addressId);
+
+        const userAddresses = await Address.findOne({
+            userId
+        });
+
+        if (!userAddresses) {
+            console.log("NO USER ADDRESSES FOUND");
+            return res.redirect("/user/checkout/address");
+        }
+
+        const selectedAddress = userAddresses.addresses.id(addressId);
+
+        console.log("SELECTED ADDRESS:", selectedAddress);
+
+        if (!selectedAddress) {
+            console.log("INVALID ADDRESS ID");
+            return res.redirect("/user/checkout/address");
+        }
+
+        req.session.checkoutAddressId = addressId;
+
+        console.log(
+            "SESSION CHECKOUT ADDRESS ID:",
+            req.session.checkoutAddressId
+        );
+
+        return res.redirect("/user/checkout");
+
+    } catch (error) {
+        console.log("SELECT CHECKOUT ADDRESS ERROR:", error);
+
+        return res.redirect("/user/checkout/address");
+    }
+};
+
+
+
+
+export const placeOrder = async (req, res) => {
+
+    console.log("================================");
+    console.log("PLACE ORDER CONTROLLER REACHED");
+    console.log("User:", req.session.user);
+    console.log("Body:", req.body);
+    console.log("Address:", req.session.checkoutAddressId);
+    console.log("================================");
+
+    try {
+
+        const userId = req.session.user;
+
+        // Check login
+        if (!userId) {
+
+            req.session.errorMessage =
+                "Please login to continue";
+
+            return res.redirect("/user/login");
+        }
+
+
+        // Get selected checkout address
+        const addressId =
+            req.body.addressId;
+        if (!addressId) {
+
+            req.session.errorMessage =
+                "Please select a delivery address";
+
+            return res.redirect("/user/checkout");
+        }
+
+
+        // Payment method
+        const paymentMethod =
+            req.body.paymentMethod || "COD";
+
+        console.log("Payment:", paymentMethod);
+
+        
+
+        
+
+        // Place order
+        const result = await placeOrderService(
+            userId,
+            addressId,
+            paymentMethod
+        );
+
+        console.log("SERVICE RESULT:", result);
+
+
+        // If order failed
+        if (!result.success) {
+
+            req.session.errorMessage =
+                result.message;
+
+            return res.redirect("/user/checkout");
+        }
+
+
+        // Save order ID
+        req.session.orderId =
+            result.orderId;
+
+
+        // Remove checkout address from session
+        delete req.session.checkoutAddressId;
+
+        console.log("ORDER SUCCESS");
+        console.log("ORDER ID:", result.orderId);
+
+
+        // Go to success page
+        return res.redirect("/user/order-success");
+
+
+    } catch (error) {
+
+        console.error(
+            "Place Order Controller Error:",
+            error
+        );
+
+        req.session.errorMessage =
+            "Something went wrong while placing the order";
+
+        return res.redirect("/user/checkout");
+    }
+};
+
+
+export const createRazorpayOrder = async (req, res) => {
+    try {
+        const userId = req.session.user;
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login to continue"
+            });
+        }
+
+        const addressId = req.body.addressId;
+
+        if (!addressId) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a delivery address"
+            });
+        }
+
+        // Load cart
+        const cartResult = await loadCartService(userId);
+
+        if (
+            !cartResult.cart ||
+            !cartResult.cart.items ||
+            cartResult.cart.items.length === 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Your cart is empty"
+            });
+        }
+
+        // Check unavailable items
+        const unavailableItem = cartResult.cart.items.find(
+            item =>
+                !item.productId ||
+                !item.variantId ||
+                item.isOutOfStock ||
+                !item.productId.isActive ||
+                !item.variantId.isActive
+        );
+
+        if (unavailableItem) {
+            return res.status(400).json({
+                success: false,
+                message: "Some cart items are unavailable"
+            });
+        }
+
+        // Validate address
+        const userAddresses = await Address.findOne({ userId });
+
+        const selectedAddress = userAddresses?.addresses?.find(
+            address => address._id.toString() === addressId.toString()
+        );
+
+        if (!selectedAddress) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a valid delivery address"
+            });
+        }
+
+        // Coupon discount
+        const appliedCoupon = req.session.appliedCoupon || null;
+
+        const couponDiscount = appliedCoupon
+            ? Number(appliedCoupon.couponDiscount) || 0
+            : 0;
+
+        const finalTotal = Math.max(
+            0,
+            cartResult.total - couponDiscount
+        );
+
+        if (!Number.isFinite(finalTotal) || finalTotal <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment amount"
+            });
+        }
+
+        // Create Razorpay order
+        const razorpayOrder = await razorpay.orders.create({
+            amount: Math.round(finalTotal * 100),
+            currency: "INR",
+            receipt: `checkout_${Date.now()}`
+        });
+
+        // Save payment details in session
+        req.session.razorpayOrderId = razorpayOrder.id;
+        req.session.razorpayAddressId = addressId;
+        req.session.razorpayAmount = razorpayOrder.amount;
+        req.session.razorpayDiscount = couponDiscount;
+
+        return res.json({
+            success: true,
+            key: process.env.RAZORPAY_KEY_ID,
+            orderId: razorpayOrder.id,
+            amount: razorpayOrder.amount,
+            currency: razorpayOrder.currency
+        });
+
+    } catch (error) {
+        console.error("Create Razorpay Order Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to start online payment"
+        });
+    }
+};
+
+
+export const verifyRazorpayPayment = async (req, res) => {
+    try {
+        const userId = req.session.user;
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login to continue"
+            });
+        }
+
+        const {
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature,
+            addressId
+        } = req.body;
+
+        // Validate payment details
+        if (
+            !razorpay_order_id ||
+            !razorpay_payment_id ||
+            !razorpay_signature ||
+            razorpay_order_id !== req.session.razorpayOrderId ||
+            addressId !== String(req.session.razorpayAddressId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment details"
+            });
+        }
+
+        // Verify signature
+        const signatureValid = verifyRazorpaySignature(
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature
+        );
+
+        if (!signatureValid) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment signature verification failed"
+            });
+        }
+
+        // Prevent duplicate payment processing
+        const existingOrder = await Order.findOne({
+            razorpayPaymentId: razorpay_payment_id
+        });
+
+        if (existingOrder) {
+            if (existingOrder.userId.toString() === userId.toString()) {
+                req.session.orderId = existingOrder._id;
+
+                return res.json({
+                    success: true,
+                    message: "This payment has already been processed"
+                });
+            }
+
+            return res.status(409).json({
+                success: false,
+                message: "This payment has already been used"
+            });
+        }
+
+        // Verify payment with Razorpay
+        const payment = await razorpay.payments.fetch(
+            razorpay_payment_id
+        );
+
+        if (
+            payment.order_id !== req.session.razorpayOrderId ||
+            payment.status !== "captured" ||
+            payment.amount !== req.session.razorpayAmount ||
+            payment.currency !== "INR"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment is not confirmed. Please contact support if money was deducted."
+            });
+        }
+
+        // Recheck cart
+        const cartResult = await loadCartService(userId);
+
+        if (
+            !cartResult.cart ||
+            !cartResult.cart.items ||
+            cartResult.cart.items.length === 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Your cart is empty"
+            });
+        }
+
+        const unavailableItem = cartResult.cart.items.find(
+            item =>
+                !item.productId ||
+                !item.variantId ||
+                item.isOutOfStock ||
+                !item.productId.isActive ||
+                !item.variantId.isActive
+        );
+
+        if (unavailableItem) {
+            return res.status(400).json({
+                success: false,
+                message: "Some cart items are unavailable"
+            });
+        }
+
+        const discountAmount = Math.max(
+            0,
+            Number(req.session.razorpayDiscount) || 0
+        );
+
+        const currentTotal = Math.max(
+            0,
+            cartResult.total - discountAmount
+        );
+
+        if (
+            Math.round(currentTotal * 100) !==
+            req.session.razorpayAmount
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Your cart total has changed. Please contact support."
+            });
+        }
+
+        // Create order after successful payment verification
+        const result = await placeOrderService(
+            userId,
+            addressId,
+            "ONLINE",
+            {
+                isPaid: true,
+                discountAmount,
+                razorpayPaymentId: razorpay_payment_id
+            }
+        );
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: result.message
+            });
+        }
+
+        req.session.orderId = result.orderId;
+
+        delete req.session.checkoutAddressId;
+        delete req.session.razorpayOrderId;
+        delete req.session.razorpayAddressId;
+        delete req.session.razorpayAmount;
+        delete req.session.razorpayDiscount;
+        delete req.session.appliedCoupon;
+
+        return res.json({
+            success: true,
+            message: "Payment successful and order placed"
+        });
+
+    } catch (error) {
+        console.error("Razorpay Verification Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to confirm payment. If money was deducted, please contact support."
+        });
+    }
+};
+
+
+
+
+
+export const loadMyCoupons = async (req, res) => {
+    try {
+        const userId = req.session.user;
+
+        if (!userId) {
+            req.session.errorMessage = "Please login to continue";
+            return res.redirect("/user/login");
+        }
+
+        const result = await getAvailableCouponsService(userId);
+
+        res.render("user/coupon/myCoupons", {
+            activePage: "coupons",
+            coupons: result.coupons || []
+        });
+    } catch (error) {
+        console.log("LOAD MY COUPONS ERROR:", error);
+        req.session.errorMessage = "Unable to load coupons";
+        return res.redirect("/user/shop");
+    }
+};
+
+
+
+export const applyCoupon = async (req, res) => {
+    try {
+        const userId = req.session.user;
+
+        if (!userId) {
+            req.session.errorMessage = "Please login to continue";
+            return res.redirect("/user/login");
+        }
+
+        const { couponCode } = req.body;
+
+        if (!couponCode || !couponCode.trim()) {
+            req.session.errorMessage = "Please enter a coupon code";
+            req.session.couponSuccess = false;
+            return res.redirect("/user/checkout");
+        }
+
+        const cartResult = await loadCartService(userId);
+
+        if (
+            !cartResult.cart ||
+            !cartResult.cart.items ||
+            cartResult.cart.items.length === 0
+        ) {
+            req.session.errorMessage = "Your cart is empty";
+            req.session.couponSuccess = false;
+            return res.redirect("/user/cart");
+        }
+
+        
+const eligibleSubtotal = cartResult.cart.items.reduce((sum, item) => {
+    const variant = item.variantId;
+
+    if (!variant || !item.productId) {
+        return sum;
+    }
+
+    const hasOffer =
+        variant.offerPrice &&
+        variant.offerPrice > 0 &&
+        variant.offerPrice < variant.price;
+
+    if (hasOffer) {
+        return sum;
+    }
+
+    return sum + (variant.price * item.quantity);
+}, 0);
+
+
+if (eligibleSubtotal <= 0) {
+    req.session.errorMessage =
+        "Coupon cannot be applied to products with offers";
+    req.session.couponSuccess = false;
+    return res.redirect("/user/checkout");
+}
+
+
+
+        const result = await validateCouponService(
+            couponCode.trim(),
+            userId,
+            eligibleSubtotal
+        );
+
+        if (!result.success) {
+            req.session.errorMessage =
+                result.message || "Unable to apply coupon";
+            req.session.couponSuccess = false;
+            return res.redirect("/user/checkout");
+        }
+
+        req.session.appliedCoupon = {
+            couponId: result.coupon._id,
+            couponCode: result.coupon.couponCode,
+            couponDiscount: result.couponDiscount
+        };
+
+        req.session.successMessage =
+            result.message || "Coupon applied successfully";
+        req.session.couponSuccess = true;
+
+        return res.redirect("/user/checkout");
+
+    } catch (error) {
+        console.log("APPLY COUPON ERROR:", error);
+        req.session.errorMessage = "Unable to apply coupon";
+        req.session.couponSuccess = false;
+        return res.redirect("/user/checkout");
+    }
+};
+
+
+export const removeCoupon = async (req, res) => {
+    try {
+        delete req.session.appliedCoupon;
+
+        req.session.successMessage = "Coupon removed successfully";
+        req.session.couponSuccess = false;
+
+        return res.redirect("/user/checkout");
+    } catch (error) {
+        console.log("REMOVE COUPON ERROR:", error);
+
+        req.session.errorMessage = "Unable to remove coupon";
+        return res.redirect("/user/checkout");
+    }
+};
+

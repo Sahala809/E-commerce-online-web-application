@@ -84,7 +84,10 @@ import {
     selectCheckoutAddress,
     createRazorpayOrder,
     verifyRazorpayPayment,
-    placeOrder,
+    placeOrder
+} from "../controllers/userController/checkout.js";
+
+import {
     loadOrderSuccess,
     loadOrderFailure,
     loadOrders,
@@ -92,14 +95,14 @@ import {
     cancelOrderItem,
     cancelOrder,
     requestReturn
-} from "../controllers/userController.js"
+} from "../controllers/userController/orderManagement.js";
 
 
 import {
     loadMyCoupons,
     applyCoupon,
     removeCoupon
-} from "../controllers/userController.js";
+} from "../controllers/userController/checkout.js";
 
 import {
     loadWallet
