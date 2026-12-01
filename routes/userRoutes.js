@@ -60,6 +60,10 @@ import {
 import {
     loadShop,
     loadProductDetail,
+} from "../controllers/userController/products.js";
+
+import {
+    
     addToCart,
     loadCart,
     updateCart,
