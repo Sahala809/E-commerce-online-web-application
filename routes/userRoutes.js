@@ -106,11 +106,11 @@ import {
 
 import {
     loadWallet
-} from "../controllers/userController.js";
+} from "../controllers/userController/wallet.js";
 
 import {
     getUserInvoice
-} from "../controllers/userController.js";
+} from "../controllers/userController/wallet.js";
 const router = express.Router();
 
 
