@@ -5,6 +5,7 @@ import Order from "../../models/ordermodel.js";
 import Coupon from "../../models/couponModel.js";
 import Address from "../../models/addressModel.js";
 
+import { validateAddress } from "../../services/address/validationService.js";
 import {
     placeOrderService,
     verifyRazorpaySignature
@@ -211,7 +212,97 @@ export const selectCheckoutAddress = async (req, res) => {
     }
 };
 
+export const addCheckoutAddress = async (req, res) => {
+    try {
 
+        const userId = req.session.user;
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login to continue"
+            });
+        }
+
+        // Validate address
+        const error = validateAddress(req);
+
+        if (Object.keys(error).length > 0) {
+            return res.status(400).json({
+                success: false,
+                errors: error
+            });
+        }
+
+        const {
+            fullName,
+            phone,
+            houseName,
+            street,
+            district,
+            city,
+            state,
+            country,
+            pincode
+        } = req.body;
+
+        const newAddress = {
+            fullName: fullName.trim(),
+            phone: phone.trim(),
+            houseName: houseName.trim(),
+            street: street.trim(),
+            district: district.trim(),
+            city: city.trim(),
+            state: state.trim(),
+            country: country.trim(),
+            pincode: pincode.trim(),
+            isDefault: false
+        };
+
+        let userAddresses = await Address.findOne({ userId });
+
+        if (!userAddresses) {
+
+            newAddress.isDefault = true;
+
+            userAddresses = new Address({
+                userId,
+                addresses: [newAddress]
+            });
+
+        } else {
+
+            if (userAddresses.addresses.length === 0) {
+                newAddress.isDefault = true;
+            }
+
+            userAddresses.addresses.push(newAddress);
+        }
+
+        await userAddresses.save();
+
+        const savedAddress =
+            userAddresses.addresses[userAddresses.addresses.length - 1];
+
+        // Select the newly added address for checkout
+        req.session.checkoutAddressId = savedAddress._id.toString();
+
+        return res.status(201).json({
+            success: true,
+            message: "Address added successfully",
+            address: savedAddress
+        });
+
+    } catch (error) {
+
+        console.log("ADD CHECKOUT ADDRESS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to add address"
+        });
+    }
+};
 
 
 export const placeOrder = async (req, res) => {
