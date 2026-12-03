@@ -1,6 +1,68 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+
+    // ADD ADDRESS FORM
+    const addAddressForm = document.getElementById("addCheckoutAddressForm");
+
+    if (addAddressForm) {
+        addAddressForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const submitButton = addAddressForm.querySelector(
+                'button[type="submit"]'
+            );
+            const errorBox = document.getElementById("addAddressError");
+
+            errorBox.textContent = "";
+            submitButton.disabled = true;
+            submitButton.textContent = "Saving...";
+
+            try {
+                const formData = Object.fromEntries(
+                    new FormData(addAddressForm).entries()
+                );
+
+                const response = await fetch("/user/checkout/address/add", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    if (result.errors) {
+                        errorBox.textContent = Object.values(result.errors).join(" ");
+                    } else {
+                        errorBox.textContent =
+                            result.message || "Unable to save address.";
+                    }
+                    return;
+                }
+
+                // Close modal and refresh checkout with the new address selected
+                const modalElement = document.getElementById("addAddressModal");
+                const modal = bootstrap.Modal.getInstance(modalElement);
+
+                if (modal) {
+                    modal.hide();
+                }
+
+                window.location.reload();
+
+            } catch (error) {
+                console.error("ADD ADDRESS ERROR:", error);
+                errorBox.textContent = "Something went wrong. Please try again.";
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Save Address";
+            }
+        });
+    }
+
     const orderForm = document.querySelector(
         'form[action="/user/order/place"]'
     );

@@ -158,20 +158,20 @@
                     <!-- Address Actions -->
                     <div class="address-actions">
 
-                        <a
-                            href="/user/checkout/address"
-                            class="change-address-link"
-                        >
+                        <button type="button"
+                                class="change-address-link"
+                                data-bs-toggle="modal"
+                                data-bs-target="#changeAddressModal">
                             Change
-                        </a>
+                        </button>
 
 
-                        <a
-                            href="/user/address/add"
-                            class="add-address-link"
-                        >
+                        <button type="button"
+                                class="add-address-link"
+                                data-bs-toggle="modal"
+                                data-bs-target="#addAddressModal">
                             + Add New Address
-                        </a>
+                        </button>
 
                     </div>
 
@@ -192,12 +192,12 @@
                             No delivery address found.
                         </p>
 
-                        <a
-                            href="/user/address/add"
-                            class="add-address-link"
-                        >
+                        <button type="button"
+                                class="add-address-link"
+                                data-bs-toggle="modal"
+                                data-bs-target="#addAddressModal">
                             + Add New Address
-                        </a>
+                        </button>
 
                     </div>
 
@@ -719,6 +719,204 @@
     </div>
 
 </main>
+
+
+
+<!-- ADD ADDRESS MODAL -->
+<div class="modal fade" id="addAddressModal" tabindex="-1"
+     aria-labelledby="addAddressModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="addAddressModalLabel">
+                    Add New Address
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="addCheckoutAddressForm">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="fullName"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">House Name</label>
+                            <input type="text" name="houseName"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Street</label>
+                            <input type="text" name="street"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">District</label>
+                            <input type="text" name="district"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">State</label>
+                            <input type="text" name="state"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Country</label>
+                            <input type="text" name="country"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Pincode</label>
+                            <input type="text" name="pincode"
+                                   class="form-control" required>
+                        </div>
+
+                    </div>
+
+                    <div id="addAddressError"
+                         class="text-danger mt-3"></div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-dark">
+                            Save Address
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- CHANGE ADDRESS MODAL -->
+<div class="modal fade" id="changeAddressModal" tabindex="-1"
+     aria-labelledby="changeAddressModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="changeAddressModalLabel">
+                    Choose Delivery Address
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form action="/user/checkout/address/select" method="POST">
+
+                    <% userAddresses.forEach((address) => { %>
+
+                        <label class="d-block border rounded p-3 mb-3">
+
+                            <div class="d-flex align-items-start gap-3">
+
+                                <input
+                                    type="radio"
+                                    name="addressId"
+                                    value="<%= address._id %>"
+                                    <%= selectedAddress &&
+                                        selectedAddress._id.toString() === address._id.toString()
+                                        ? "checked" : "" %>
+                                    required
+                                >
+
+                                <div>
+                                    <strong><%= address.fullName %></strong>
+
+                                    <p class="mb-1">
+                                        <%= address.houseName %>,
+                                        <%= address.street %>
+                                    </p>
+
+                                    <p class="mb-1">
+                                        <%= address.city %>,
+                                        <%= address.district %>
+                                    </p>
+
+                                    <p class="mb-1">
+                                        <%= address.state %>,
+                                        <%= address.country %>
+                                    </p>
+
+                                    <p class="mb-1">
+                                        PIN: <%= address.pincode %>
+                                    </p>
+
+                                    <p class="mb-0">
+                                        Phone: <%= address.phone %>
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                    <% }) %>
+
+                    <div class="modal-footer px-0 pb-0">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-dark">
+                            Confirm Address
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="/js/checkout/checkout.js"></script>

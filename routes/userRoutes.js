@@ -82,6 +82,7 @@ import {
     loadCheckout,
     loadCheckoutAddresses,
     selectCheckoutAddress,
+    addCheckoutAddress,
     createRazorpayOrder,
     verifyRazorpayPayment,
     placeOrder
@@ -227,6 +228,8 @@ router.delete(
 router.get("/checkout", loadCheckout);
 
 router.get("/checkout/address", isLogin, loadCheckoutAddresses);
+router.post("/checkout/address/add", isLogin, addCheckoutAddress);
+
 router.post("/checkout/address/select", isLogin, selectCheckoutAddress);
 
 router.post("/order/razorpay/create", createRazorpayOrder);
