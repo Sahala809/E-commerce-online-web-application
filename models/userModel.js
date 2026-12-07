@@ -36,6 +36,12 @@ const userSchema = new mongoose.Schema(
             default: ""
         },
 
+        referredBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+
         profileImage: {
             type: String,
             default: "/images/profile/default.png"

@@ -2,6 +2,10 @@ import Order from "../../models/ordermodel.js";
 import OrderItem from "../../models/orderItemModel.js";
 import User from "../../models/userModel.js";
 import Wallet from "../../models/walletModel.js";
+import {
+    processReferralReward
+} from "../referralCode/referralService.js";
+
 export const loadOrdersService = async (
     search = "",
     status = "",
@@ -402,12 +406,22 @@ if (orderStatus === "DELIVERED") {
     orderUpdate.paymentStatus = "SUCCESS";
 }
 
-await Order.findByIdAndUpdate(
+const previousOrder = await Order.findOneAndUpdate(
     orderItem.orderId,
-    orderUpdate
+    orderUpdate,
+    { returnDocument: "before" }
 );
 
-
+if (orderStatus === "DELIVERED") {
+    const rewardResult = await processReferralReward(
+        previousOrder.userId,
+        previousOrder._id
+    );
+console.log("REFERRAL PROCESS RESULT:", rewardResult);
+    if (!rewardResult.success) {
+        console.error("Referral reward failed:", rewardResult.message);
+    }
+}
 
         return {
             success: true,

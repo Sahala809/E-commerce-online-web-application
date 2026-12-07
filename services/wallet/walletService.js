@@ -21,11 +21,16 @@ export const createWallet = async (userId) => {
 
 // GET WALLET
 export const getWallet = async (userId) => {
-    return await getOrCreateWallet(userId);
+    return await createWallet(userId);
 };
 
 // CREDIT WALLET
-export const creditWallet = async (userId, amount, description) => {
+export const creditWallet = async (
+    userId, 
+    amount, 
+    description,
+    session= null
+) => {
     amount = Number(amount);
 
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -50,7 +55,8 @@ export const creditWallet = async (userId, amount, description) => {
         {
             new: true,
             upsert: true,
-            setDefaultsOnInsert: true
+            setDefaultsOnInsert: true,
+            ...(session && {session})
         }
     );
 

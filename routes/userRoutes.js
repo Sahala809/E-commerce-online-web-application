@@ -113,6 +113,12 @@ import {
 import {
     getUserInvoice
 } from "../controllers/userController/wallet.js";
+
+import {
+    loadReferralPage
+} from "../controllers/userController/referral.js";
+
+
 const router = express.Router();
 
 
@@ -273,6 +279,7 @@ router.post("/checkout/remove-coupon", isLogin, removeCoupon);
 
 router.get("/wallet", isLogin, loadWallet);
 
+router.get("/referral", isLogin, noCache, loadReferralPage);
 router.get(
     "/orders/:orderId/invoice",
     getUserInvoice

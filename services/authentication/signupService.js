@@ -3,7 +3,8 @@ import bcrypt from "bcrypt";
 import User from "../../models/userModel.js";
 
 import { validateSignup } from "./validationService.js";
-//import { checkUserExists } from "../userService.js";
+
+import generateReferralCode from "../../utils/generateReferralCode.js";
 
 import generateOtp from "../../utils/generateOtp.js";
 import sendOtp from "../../utils/sendOtp.js";
@@ -148,15 +149,44 @@ export const verifySignupOtpService = async (req,res) => {
 
     }
 
+    const enteredReferralCode = signupData.referralCode?.trim().toUpperCase();
 
-    await User.create({
+let referrer = null;
+
+if (enteredReferralCode) {
+
+    referrer = await User.findOne({
+        referralCode: enteredReferralCode
+    }).select("_id").lean();
+
+    if (!referrer) {
+        req.session.errorMessage = "Invalid referral code.";
+
+        return {
+            success: false
+        };
+    }
+}
+
+// Generate a unique referral code for the new user
+let newReferralCode;
+
+do {
+    newReferralCode = generateReferralCode();
+} while (await User.exists({ referralCode: newReferralCode }));
+
+
+    const newUser = await User.create({
         name: signupData.name,
         email: signupData.email,
         phone: signupData.phone,
         password: signupData.password,
-        referralCode: signupData.referralCode || "",
+        referralCode: newReferralCode,
+        referredBy: referrer ? referrer._id : null,
         isVerified: true
     });
+
+
 
     delete req.session.signupData;
     delete req.session.signupOtp;
