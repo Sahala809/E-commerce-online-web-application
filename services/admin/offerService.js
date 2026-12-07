@@ -76,6 +76,17 @@ const refreshVariantOfferPrices = async () => {
     try {
         const now = new Date();
 
+        // Deactivate expired offers
+        await Offer.updateMany(
+            {
+                isActive: true,
+                endDate: { $lt: now }
+            },
+            {
+                $set: { isActive: false }
+            }
+        );
+
         const allOffers = await Offer.find({
             offerType: { $in: ["VARIANT", "PRODUCT", "CATEGORY"] }
         }).lean();

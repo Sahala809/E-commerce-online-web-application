@@ -14,7 +14,7 @@ import "./config/passport.js";
 
 import { testRefreshVariantOfferPrices } from "./services/admin/offerService.js";
 import userRoutes from "./routes/userRoutes.js"
-import sendOtp from "./utils/sendOtp.js";
+
 import adminRouter from "./routes/adminRoutes.js"
 import { navbarCount } from "./middleware/navbarCount.js";
 import { 
@@ -43,6 +43,12 @@ const __dirname = path.dirname(__filename)
 
 const app = express()
 
+
+app.use((req, res, next) => {
+    console.log("EXPRESS RECEIVED:", req.method, req.originalUrl);
+    next();
+});
+
 app.use(
     session({
         secret: process.env.SESSION_SECRET,
@@ -67,7 +73,7 @@ app.use(nocache());
 
 app.use(express.static(path.join(__dirname, "public")))
 
-// view engine
+
 app.set("view engine", "ejs")
 app.set("views", path.join(__dirname, "views"))
 
@@ -91,6 +97,32 @@ app.use("/user", checkBlockedUser)
 
 app.use("/user", userRoutes);
 app.use("/admin", adminRouter)
+
+
+app.use((req, res, next) => {
+    const error = new Error("Page Not Found");
+    error.status = 404;
+    next(error);
+});
+
+
+
+app.use((err, req, res, next) => {
+    console.error("ERROR:", err);
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    const statusCode = err.status || err.statusCode || 500;
+
+    res.status(statusCode).send(
+        statusCode === 404
+            ? "Page Not Found"
+            : "Something went wrong. Please try again later."
+    );
+});
+
 
 
 const PORT = process.env.PORT 

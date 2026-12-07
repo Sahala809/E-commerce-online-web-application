@@ -16,187 +16,79 @@
 
         <!-- Category Buttons -->
 
-        <div class="category-buttons text-center mb-5">
+<div class="category-buttons text-center mb-5">
 
-            <button class="category-btn active">Men Fashion</button>
+    <button class="category-btn" data-category="Men">
+        Men
+    </button>
 
-            <button class="category-btn">Women Fashion</button>
+    <button class="category-btn" data-category="Women">
+        Women
+    </button>
 
-            <button class="category-btn">Kids Fashion</button>
+    <button class="category-btn" data-category="Kids">
+        Kids
+    </button>
 
-            <button class="category-btn">Smart Watches</button>
+    <button class="category-btn" data-category="Unisex">
+        Unisex
+    </button>
 
-        </div>
+</div>
 
         <!-- Products -->
 
-        <div class="row g-4">
 
-            <!-- Product 1 -->
+<div class="row g-4" id="newArrivalsContainer">
 
-            <div class="col-lg-3 col-md-6">
+    <% newArrivals.forEach(product => { %>
 
-                <div class="product-card">
+        <div class="col-lg-3 col-md-6">
 
-                    <div class="product-image">
+            <div class="product-card">
 
-                        <span class="wishlist">
+                <div class="product-image">
 
-                            <i class="bi bi-heart"></i>
+                    <span class="wishlist">
+                        <i class="bi bi-heart"></i>
+                    </span>
 
-                        </span>
+                    <a href="/user/product/<%= product._id %>">
 
-                        <a href="/product/1">
+                        <img
+                            src="/uploads/variants/<%= product.variant.images[0] %>"
+                            alt="<%= product.productName %>"
+                        >
 
-                            <img src="/images/products/p1.jpeg"
-                                 alt="Rolex">
-
-                        </a>
-
-                    </div>
-
-                    <div class="product-info">
-
-                        <h5>Rolex Submariner</h5>
-
-                        <div class="rating">
-
-                            ★★★★★
-
-                        </div>
-
-                        <h4>₹1,29,999</h4>
-
-                    </div>
+                    </a>
 
                 </div>
 
-            </div>
+                <div class="product-info">
 
-            <!-- Product 2 -->
+                    <h5><%= product.productName %></h5>
 
-            <div class="col-lg-3 col-md-6">
-
-                <div class="product-card">
-
-                    <div class="product-image">
-
-                        <span class="wishlist">
-
-                            <i class="bi bi-heart"></i>
-
-                        </span>
-
-                        <a href="/product/2">
-
-                            <img src="/images/products/p2.jpg"
-                                 alt="Omega">
-
-                        </a>
-
+                    <div class="rating">
+                        ★★★★★
                     </div>
 
-                    <div class="product-info">
-
-                        <h5>Omega Speedmaster</h5>
-
-                        <div class="rating">
-
-                            ★★★★★
-
-                        </div>
-
-                        <h4>₹89,999</h4>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- Product 3 -->
-
-            <div class="col-lg-3 col-md-6">
-
-                <div class="product-card">
-
-                    <div class="product-image">
-
-                        <span class="wishlist">
-
-                            <i class="bi bi-heart"></i>
-
-                        </span>
-
-                        <a href="/product/3">
-
-                            <img src="/images/products/p3.png"
-                                 alt="Seiko">
-
-                        </a>
-
-                    </div>
-
-                    <div class="product-info">
-
-                        <h5>Seiko Prospex</h5>
-
-                        <div class="rating">
-
-                            ★★★★★
-
-                        </div>
-
-                        <h4>₹54,999</h4>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- Product 4 -->
-
-            <div class="col-lg-3 col-md-6">
-
-                <div class="product-card">
-
-                    <div class="product-image">
-
-                        <span class="wishlist">
-
-                            <i class="bi bi-heart"></i>
-
-                        </span>
-
-                        <a href="/product/4">
-
-                            <img src="/images/products/p4.jpg"
-                                 alt="Apple">
-
-                        </a>
-
-                    </div>
-
-                    <div class="product-info">
-
-                        <h5>Apple Watch Ultra</h5>
-
-                        <div class="rating">
-
-                            ★★★★★
-
-                        </div>
-
-                        <h4>₹79,999</h4>
-
-                    </div>
+                    <h4>
+                        ₹<%= product.variant.offerPrice > 0 &&
+                            product.variant.offerPrice < product.variant.price
+                            ? product.variant.offerPrice
+                            : product.variant.price %>
+                    </h4>
 
                 </div>
 
             </div>
 
         </div>
+
+    <% }) %>
+
+</div>
+
 
     </div>
 

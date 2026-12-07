@@ -28,7 +28,8 @@ import {
 
 import {
     
-    loadHome
+    loadHome,
+    loadNewArrivalsByCategory
     
 } from "../controllers/userController/userHome.js";
 
@@ -148,7 +149,7 @@ router.post("/login", login);
 
 router.get("/home",isLogin, noCache, loadHome)
 router.get("/", noCache, loadHome);
-
+router.get("/new-arrivals", loadNewArrivalsByCategory);
 
 
 router.get("/logout" , logout)
@@ -199,7 +200,7 @@ router.patch("/address/edit/:id", isLogin, editAddress)
 router.delete("/address/delete/:id", isLogin, deleteAddress)
 router.patch("/address/default/:id", isLogin, setDefaultAddress)
 
-router.get("/shop", loadShop)
+router.get("/shop",loadShop)
 router.get("/product/:id", loadProductDetail);
 
 router.post("/cart", addToCart);

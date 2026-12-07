@@ -1,6 +1,7 @@
 import Product from "../../models/productModel.js";
 import Category from "../../models/categoryModel.js";
 import Variant from "../../models/variantModel.js";
+import Offer from "../../models/offerModel.js";
 
 export const loadShopService = async (filters = {}) => {
     try {
@@ -51,15 +52,68 @@ export const loadShopService = async (filters = {}) => {
         // PRODUCT FILTER
         // -----------------------------------
 
-        const productFilter = {
-            isActive: true
-        };
+        const productFilter = { isActive: true};
+
+        // LIMITED TIME OFFER FILTER
+if (filters.offer === "true") {
+
+    const now = new Date();
+
+    const activeOffers = await Offer.find({
+        offerType: { $in: ["PRODUCT", "CATEGORY"] },
+        isActive: true,
+        startDate: { $lte: now },
+        endDate: { $gte: now }
+    }).select("productId categoryId offerType").lean();
+
+
+
+    const offeredProductIds = activeOffers
+        .filter(offer => offer.offerType === "PRODUCT" && offer.productId)
+        .map(offer => offer.productId.toString());
+
+    const offeredCategoryIds = activeOffers
+        .filter(offer => offer.offerType === "CATEGORY" && offer.categoryId)
+        .map(offer => offer.categoryId.toString());
+
+
+
+    const offerConditions = [];
+
+    if (offeredProductIds.length > 0) {
+        offerConditions.push({
+            _id: { $in: offeredProductIds }
+        });
+    }
+
+    if (offeredCategoryIds.length > 0) {
+        offerConditions.push({
+            categoryId: { $in: offeredCategoryIds }
+        });
+    }
+
+    productFilter.$or = offerConditions.length > 0
+        ? offerConditions
+        : [{ _id: { $in: [] } }];
+}
 
         if (selectedCategories.length > 0) {
-            productFilter.categoryId = {
-                $in: selectedCategories
-            };
-        }
+
+        const categoryDocs = await Category.find({
+        categoryName: {
+            $in: selectedCategories.map(category =>
+                new RegExp(`^${category}$`, "i")
+            )
+        },
+        isActive: true
+    }).select("_id");
+
+    const categoryIds = categoryDocs.map(category => category._id);
+
+    productFilter.categoryId = {
+        $in: categoryIds
+    };
+}
 
         // Search by product name
         if (search) {
@@ -86,11 +140,9 @@ export const loadShopService = async (filters = {}) => {
         // -----------------------------------
         // GET PRODUCTS
         // -----------------------------------
-
         let products = await Product.find(productFilter)
             .populate("categoryId")
             .lean();
-
         // -----------------------------------
         // ATTACH ONE VARIANT TO EACH PRODUCT
         // -----------------------------------
