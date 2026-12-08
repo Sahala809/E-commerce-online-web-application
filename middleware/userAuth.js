@@ -1,5 +1,5 @@
 
-import User from "../models/userModel"
+import User from "../models/userModel.js"
 
 export const isLogin = async (req, res, next) => {
     // Prevent browser from caching protected pages
