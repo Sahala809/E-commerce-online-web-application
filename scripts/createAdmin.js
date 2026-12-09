@@ -10,7 +10,7 @@ const createAdmin = async () => {
     try {
         await connectDB();
 
-        const email = "admin@chronix.com.com";
+        const email = "admin@chronix.com";
         const password = "admin@123";
 
         const existingAdmin = await Admin.findOne({ email });
