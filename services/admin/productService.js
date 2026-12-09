@@ -28,6 +28,7 @@ export const loadProductService = async (page, search) => {
     }
     const products = await Product.find(filter)
         .populate("categoryId")
+        .populate("brandId")
         .sort({createdAt: -1})
         .skip(skip)
         .limit(limit)
