@@ -15,19 +15,25 @@ const createAdmin = async () => {
 
         const existingAdmin = await Admin.findOne({ email });
 
-        if (existingAdmin) {
-            console.log("Admin already exists.");
-            return;
-        }
-
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        await Admin.create({
-            email,
-            password: hashedPassword
-        });
+if (existingAdmin) {
 
-        console.log("Admin created successfully.");
+    existingAdmin.password = hashedPassword;
+    await existingAdmin.save();
+
+    console.log("Existing admin password updated successfully.");
+
+} else {
+
+    await Admin.create({
+        email,
+        password: hashedPassword
+    });
+
+    console.log("Admin created successfully.");
+
+}
 
     } catch (error) {
         console.error("Admin creation failed:", error.message);
