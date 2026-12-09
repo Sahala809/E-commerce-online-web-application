@@ -24,7 +24,7 @@ export const adminLoginService = async (req, res) => {
         email: email.trim().toLowerCase()
     });
 
-    console.log("ADMIN:", admin);
+    
 
     if (!admin) {
 
@@ -36,9 +36,10 @@ export const adminLoginService = async (req, res) => {
 
     }
 
-    const isMatch = password === admin.password;
+    
+    const isMatch = await bcrypt.compare(password, admin.password);
 
-    console.log("PASSWORD MATCH:", isMatch);
+
 
     if (!isMatch) {
 
