@@ -110,7 +110,7 @@ export const addBrand = async (req, res) => {
         const { brandName, description } = req.body;
 
         const brandImage = req.file
-            ? `/uploads/brands/${req.file.filename}`
+            ? req.file.path
             : null;
 
         const result = await addBrandService(
@@ -175,9 +175,8 @@ export const editBrand = async (req, res) => {
         const { brandName, description } = req.body;
 
         const brandImage = req.file
-            ? `/uploads/brands/${req.file.filename}`
+            ? req.file.path
             : null;
-
         const result = await editBrandService(
             brandId,
             brandName,

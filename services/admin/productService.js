@@ -274,7 +274,7 @@ const errors = {};
     if (files && files.length > 0) {
 
         const newImages = files.map(
-            file => file.filename
+            file => file.path
         );
 
         images.push(...newImages);
@@ -496,7 +496,7 @@ export const editVariantService = async (
     };
 
     if (files && files.length > 0) {
-        updateData.images = files.map(file => file.filename);
+        updateData.images = files.map(file => file.path);
     }
 
     await Variant.findByIdAndUpdate(variantId, updateData);

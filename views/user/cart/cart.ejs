@@ -129,12 +129,12 @@
                                 item.variantId.images.length > 0
                             ) { %>
 
-                                <img
-                                    src="/uploads/variants/<%= item.variantId.images[0] %>"
-                                    alt="<%= item.productId
-                                        ? item.productId.productName
-                                        : 'Product unavailable' %>"
-                                >
+                               <img
+    src="<%= item.variantId.images[0] %>"
+    alt="<%= item.productId
+        ? item.productId.productName
+        : 'Product unavailable' %>"
+>
 
                             <% } else { %>
 

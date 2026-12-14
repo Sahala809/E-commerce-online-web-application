@@ -1,33 +1,27 @@
+
 import multer from "multer";
-import path from "path";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from "../config/cloudinary.js";
 
-const storage = multer.diskStorage({
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: "chronix/brands",
+        allowed_formats: ["jpg", "jpeg", "png", "webp"],
 
-    destination: (req, file, cb) => {
-        cb(null, "public/uploads/brands");
-    },
-
-    filename: (req, file, cb) => {
-
-        const uniqueName =
-            Date.now() +
-            "-" +
-            Math.round(Math.random() * 1E9) +
-            path.extname(file.originalname);
-
-        cb(null, uniqueName);
+        public_id: (req, file) => {
+            return Date.now() + "-" +
+                Math.round(Math.random() * 1E9);
+        }
     }
-
 });
 
 const fileFilter = (req, file, cb) => {
-
     if (file.mimetype.startsWith("image/")) {
         cb(null, true);
     } else {
         cb(new Error("Only image files are allowed"), false);
     }
-
 };
 
 const brandUpload = multer({

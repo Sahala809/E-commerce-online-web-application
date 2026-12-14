@@ -50,9 +50,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                                 <a href="/user/product/${product._id}">
                                     <img
-                                        src="/uploads/variants/${product.image}"
-                                        alt="${product.productName}"
-                                    >
+    src="${product.image}"
+    alt="${product.productName}"
+>
                                 </a>
                             </div>
 

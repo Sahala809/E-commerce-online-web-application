@@ -173,11 +173,11 @@
 
                                     <% if(product.firstVariant && product.firstVariant.images.length > 0){ %>
 
-                                        <img
-                                            src="/uploads/variants/<%= product.firstVariant.images[0] %>"
-                                            width="60"
-                                            height="60"
-                                            style="object-fit:cover;border-radius:8px;">
+                                       <img
+    src="<%= product.firstVariant.images[0] %>"
+    width="60"
+    height="60"
+    style="object-fit:cover;border-radius:8px;">
 
                                     <% } else { %>
 
