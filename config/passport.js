@@ -5,15 +5,12 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 import User from "../models/userModel.js";
 
-console.log("CLIENT ID:", process.env.GOOGLE_CLIENT_ID);
-console.log("CLIENT SECRET:", process.env.GOOGLE_CLIENT_SECRET);
-
 passport.use(
     new GoogleStrategy(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: "/user/auth/google/callback"
+            callbackURL: "https://e-commerce-online-web-application.onrender.com/user/auth/google/callback"
         },
         
         async (accessToken, refreshToken, profile, done) => {
