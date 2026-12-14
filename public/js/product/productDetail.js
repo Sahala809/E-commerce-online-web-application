@@ -307,8 +307,7 @@ function showStockLimitMessage(message) {
             mainImage.style.display =
                 "block";
 
-            mainImage.src =
-                `/uploads/variants/${variant.images[0]}`;
+            mainImage.src = variant.images[0];
 
             mainImage.alt =
                 "Product Image";
@@ -374,9 +373,7 @@ function showStockLimitMessage(message) {
                 }
 
 
-                thumbnail.dataset.image =
-                    `/uploads/variants/${image}`;
-
+                thumbnail.dataset.image = image;
 
                 // ---------------------------------
                 // CREATE IMAGE
@@ -386,8 +383,7 @@ function showStockLimitMessage(message) {
                     document.createElement("img");
 
 
-                img.src =
-                    `/uploads/variants/${image}`;
+                img.src = image;
 
 
                 img.alt =
@@ -411,8 +407,7 @@ function showStockLimitMessage(message) {
 
                         if (mainImage) {
 
-                            mainImage.src =
-                                `/uploads/variants/${image}`;
+                            mainImage.src = image;
 
                             mainImage.style.transformOrigin =
                                 "center center";
