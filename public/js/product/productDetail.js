@@ -37,15 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const wishlistForm =
         document.getElementById("wishlistForm");
 
-    const confirmWishlistBtn =
-        document.getElementById("confirmWishlistBtn");
-
-    const wishlistConfirmModalElement =
-        document.getElementById("wishlistConfirmModal");
-
-    const wishlistMessageModalElement =
-        document.getElementById("wishlistMessageModal");
-
+    
     
     // =========================================================
 // STOCK LIMIT MODAL
@@ -692,128 +684,71 @@ function showStockLimitMessage(message) {
     });
 
 
+
+ // =========================================================
+// WISHLIST TOGGLE WITHOUT PAGE REFRESH
 // =========================================================
-// WISHLIST
-// =========================================================
 
-if (
-    wishlistButton &&
-    wishlistForm &&
-    wishlistConfirmModalElement
-) {
+if (wishlistForm && wishlistButton) {
 
-    const wishlistConfirmModal =
-        new bootstrap.Modal(
-            wishlistConfirmModalElement
-        );
+    wishlistForm.addEventListener("submit", async (event) => {
 
+        event.preventDefault();
 
-    // -----------------------------------------
-    // HEART BUTTON CLICK
-    // -----------------------------------------
+        const icon = wishlistButton.querySelector("i");
 
-    wishlistButton.addEventListener(
-        "click",
-        () => {
+        try {
 
-            if (!selectedVariant) {
+            const response = await fetch(wishlistForm.action, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                console.error(result.message);
                 return;
             }
 
+            // PRODUCT ADDED
+            if (result.action === "added") {
 
-            // Update form action
-            // using selected product and variant
+                wishlistButton.classList.add("active");
 
-            wishlistForm.action =
-                `/user/wishlist/add/${productId}/${selectedVariant._id}`;
+                icon.classList.remove("bi-heart");
+                icon.classList.add("bi-heart-fill");
 
-
-            // Show confirmation modal
-
-            wishlistConfirmModal.show();
-
-        }
-    );
-
-
-    // -----------------------------------------
-    // CONFIRM WISHLIST
-    // -----------------------------------------
-
-    if (confirmWishlistBtn) {
-
-        confirmWishlistBtn.addEventListener(
-            "click",
-            () => {
-
-                wishlistForm.submit();
+                wishlistButton.title = "Remove from Wishlist";
 
             }
-        );
 
-    }
+            // PRODUCT REMOVED
+            else if (result.action === "removed") {
+
+                wishlistButton.classList.remove("active");
+
+                icon.classList.remove("bi-heart-fill");
+                icon.classList.add("bi-heart");
+
+                wishlistButton.title = "Add to Wishlist";
+
+            }
+
+            console.log(result.message);
+
+        } catch (error) {
+
+            console.error("Wishlist error:", error);
+
+        }
+
+    });
 
 }
-    // =========================================================
-    // SUCCESS / ERROR MESSAGE MODAL
-    // =========================================================
-
-    if (wishlistMessageModalElement) {
-
-        const wishlistMessageModal =
-            new bootstrap.Modal(
-                wishlistMessageModalElement
-            );
 
 
-        wishlistMessageModal.show();
-
-    }
-
-
-     // =========================================================
-    // INITIAL LOAD
-    // =========================================================
-
-    if (selectedVariant) {
-
-        // Update images
-        updateImages(selectedVariant);
-
-        // Update price
-        updatePrice(selectedVariant);
-
-        // Update stock
-        updateStock(selectedVariant);
-
-        // Select the correct color button
-        colorOptions.forEach(button => {
-
-            button.classList.remove("selected");
-
-            if (
-                button.dataset.variantId ===
-                selectedVariant._id.toString()
-            ) {
-                button.classList.add("selected");
-            }
-
-        });
-
-        // Update selected variant ID
-        const selectedVariantId =
-            document.getElementById("selectedVariantId");
-
-        if (selectedVariantId) {
-            selectedVariantId.value = selectedVariant._id;
-        }
-
-        // Update wishlist action
-        if (wishlistForm) {
-            wishlistForm.action =
-                `/user/wishlist/add/${productId}/${selectedVariant._id}`;
-        }
-
-    }
-
+   
 });
