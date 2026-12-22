@@ -152,6 +152,7 @@ export const deleteCategoryService = async(req, res) => {
         }
     }
 
+
     await Category.findByIdAndDelete(id)
 
     return {

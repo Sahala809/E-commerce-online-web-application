@@ -3,7 +3,6 @@ import User from "../../models/userModel.js";
 
 
 export const loadUsersService = async (req) => {
-     
     const page = Number(req.query.page) || 1
 
     const limit = 5;

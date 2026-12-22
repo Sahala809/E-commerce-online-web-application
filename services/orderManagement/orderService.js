@@ -437,13 +437,11 @@ export const cancelOrderItemService = async (
     cancelReason
 ) => {
     try {
-
         // 1. Check whether the order belongs to the logged-in user
         const order = await Order.findOne({
             _id: orderId,
             userId
         });
-
         if (!order) {
             return {
                 success: false,
@@ -473,7 +471,6 @@ export const cancelOrderItemService = async (
                 message: "This item cannot be cancelled"
             };
         }
-
         // Check whether refund is applicable
 const isRefundApplicable =
     order.paymentStatus === "SUCCESS" &&

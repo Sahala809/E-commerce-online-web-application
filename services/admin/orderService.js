@@ -139,7 +139,7 @@ const orderId = order._id
             );
         }
 
-        const limit = 10;
+        const limit = 5;
         const totalOrders = orders.length;
 
         const totalPages =Math.ceil(
