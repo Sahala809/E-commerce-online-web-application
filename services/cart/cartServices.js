@@ -10,7 +10,7 @@ export const addToCartService = async (
 ) => {
 
     const requestedQuantity = Number(quantity);
-    const MAX_QUANTITY = 5;
+    const MAX_QUANTITY = 10;
 
     if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
         return {
