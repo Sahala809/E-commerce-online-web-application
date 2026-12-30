@@ -27,14 +27,17 @@ export const loginService = async (req, res) => {
     console.log("User:", user);
 
     if (!user) {
-        req.session.errorMessage =  "Invalid email or password."
+    req.session.errorMessage =  "Invalid email or password."
         return {
             success:false,
             errors:{},
             formData: req.body
         }
+        
 
     }
+    
+
 
     if (user.isBlocked) {
         req.session.errorMessage = "Your account has been blocked."

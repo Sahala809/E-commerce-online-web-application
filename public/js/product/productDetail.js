@@ -26,6 +26,44 @@ document.addEventListener("DOMContentLoaded", () => {
     const zoomContainer =
         document.querySelector(".zoom-container");
 
+        // AUTO HIDE SESSION MESSAGES
+
+const messages = document.querySelectorAll(".product-alert");
+
+messages.forEach(message => {
+
+    setTimeout(() => {
+
+        message.style.transition = "opacity 0.5s ease";
+        message.style.opacity = "0";
+
+        setTimeout(() => {
+            message.remove();
+        }, 500);
+
+    }, 2500);
+
+});
+        
+function showProductMessage(message, type = "success") {
+
+    const messageBox = document.getElementById("productMessage");
+
+    if (!messageBox) return;
+
+    messageBox.textContent = message;
+    messageBox.className = `alert alert-${type} product-alert`;
+    messageBox.style.display = "block";
+
+    setTimeout(() => {
+        messageBox.style.opacity = "0";
+
+        setTimeout(() => {
+            messageBox.remove();
+        }, 500);
+
+    }, 2500);
+}
 
     // =========================================================
     // WISHLIST ELEMENTS
@@ -709,9 +747,9 @@ if (wishlistForm && wishlistButton) {
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                console.error(result.message);
-                return;
-            }
+    showProductMessage(result.message || "Something went wrong", "danger");
+    return;
+}
 
             // PRODUCT ADDED
             if (result.action === "added") {
@@ -737,7 +775,7 @@ if (wishlistForm && wishlistButton) {
 
             }
 
-            console.log(result.message);
+            showProductMessage(result.message, "success");
 
         } catch (error) {
 

@@ -8,6 +8,28 @@
 
     <div class="order-details-container">
 
+        <!-- SUCCESS MESSAGE -->
+<% if (successMessage) { %>
+    <div class="alert alert-success"
+         role="alert">
+
+        <%= successMessage %>
+
+    </div>
+<% } %>
+
+
+<!-- ERROR MESSAGE -->
+<% if (errorMessage) { %>
+    <div class="alert alert-danger"
+         role="alert">
+
+        <%= errorMessage %>
+
+    
+    </div>
+<% } %>
+
         <!-- PAGE HEADER -->
         <div class="page-header">
 
@@ -785,12 +807,11 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
+    // Existing cancel modal JS
     const cancelButtons = document.querySelectorAll(".cancel-item-btn");
 
     cancelButtons.forEach(button => {
-
         button.addEventListener("click", () => {
-
             const modalId = button.getAttribute("data-bs-target");
             const modalElement = document.querySelector(modalId);
 
@@ -798,9 +819,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
                 modal.show();
             }
-
         });
+    });
 
+    // Auto-dismiss alerts after 3 seconds
+    const alerts = document.querySelectorAll(".alert");
+
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+            bsAlert.close();
+        }, 3000);
     });
 
 });

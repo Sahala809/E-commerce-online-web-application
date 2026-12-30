@@ -404,6 +404,12 @@
     color: #d4af37 !important;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
+
+
 /* Mobile */
 @media (max-width: 991px) {
     .search-wrapper {

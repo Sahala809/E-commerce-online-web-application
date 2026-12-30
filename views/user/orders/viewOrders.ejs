@@ -7,6 +7,29 @@
 
     <div class="orders-container">
 
+        <!-- SUCCESS MESSAGE -->
+<% if (successMessage) { %>
+    <div class="alert alert-success"
+         role="alert">
+
+        <%= successMessage %>
+
+       
+    </div>
+<% } %>
+
+
+<!-- ERROR MESSAGE -->
+<% if (errorMessage) { %>
+    <div class="alert alert-danger"
+         role="alert">
+
+        <%= errorMessage %>
+
+        
+    </div>
+<% } %>
+
         <!-- PAGE HEADER -->
         <div class="orders-header">
             <div>
@@ -367,3 +390,23 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const alerts = document.querySelectorAll(".alert");
+
+    alerts.forEach(alert => {
+
+        setTimeout(() => {
+
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+            bsAlert.close();
+
+        }, 3000);
+
+    });
+
+});
+</script>

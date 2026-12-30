@@ -203,17 +203,17 @@ export const createOfferService = async (body) => {
 
     const errors = {};
 
-    // Validate offer name
+    
     if (!offerName || !offerName.trim()) {
         errors.offerName = "Offer name is required.";
     }
 
-    // Validate offer type
+    
     if (!["VARIANT", "PRODUCT", "CATEGORY"].includes(offerType)) {
         errors.offerType = "Please select a valid offer type.";
     }
 
-    // Validate discount percentage
+    
     const discount = Number(discountPercentage);
 
     if (
@@ -227,7 +227,7 @@ export const createOfferService = async (body) => {
             "Discount must be between 1 and 99.";
     }
 
-    // Validate dates
+    
     const start = new Date(startDate);
     const end = new Date(endDate);
 
@@ -245,7 +245,7 @@ export const createOfferService = async (body) => {
         errors.endDate = "End date must be after the start date.";
     }
 
-    // Validate the selected target
+    
     let targetExists = false;
 
     if (offerType === "VARIANT" && variantId) {

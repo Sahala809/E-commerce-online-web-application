@@ -143,7 +143,7 @@ const orderId = order._id
             );
         }
 
-        const limit = 10;
+        const limit = 5;
         const totalOrders = orders.length;
 
         const totalPages =Math.ceil(
@@ -488,7 +488,7 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             };
         }
 
-        const orderItem = await OrderItem.findById(orderItemId);
+        const orderItem = await OrderItem.findById(orderItemId).populate("variantId");
 
         if (!orderItem) {
             return {
@@ -504,7 +504,7 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             };
         }
 
-        // REJECT RETURN
+        
         if (returnStatus === "REJECTED") {
             orderItem.returnStatus = "REJECTED";
             await orderItem.save();
@@ -515,7 +515,6 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             };
         }
 
-        // Find original order
         const order = await Order.findById(orderItem.orderId);
 
         if (!order) {
@@ -525,7 +524,6 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             };
         }
 
-        // Calculate refund amount
         const unitPrice = Number(orderItem.finalPrice) > 0
             ? Number(orderItem.finalPrice)
             : Number(orderItem.price);
@@ -541,7 +539,6 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             };
         }
 
-        // Find or create wallet
         let wallet = await Wallet.findOne({
             userId: order.userId
         });
@@ -554,7 +551,6 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
             });
         }
 
-        // Credit refund
         wallet.balance += refundAmount;
 
         wallet.transactions.push({
@@ -567,12 +563,36 @@ export const updateReturnRequestService = async (orderItemId, returnStatus) => {
 
         await wallet.save();
 
-        // Update return and item status
+        orderItem.variantId.stock += orderItem.quantity;
+
+        await orderItem.variantId.save()
+
+       
         orderItem.returnStatus = "APPROVED";
         orderItem.orderItemStatus = "RETURNED";
         orderItem.refundAmount = refundAmount;
 
         await orderItem.save();
+
+        const orderItems =await OrderItem.find({
+            orderId: orderItem.orderId
+        })
+
+        const allReturned = orderItems.every(
+            item => item.orderItemStatus === "RETURNED"
+        )
+
+        const someReturned = orderItems.some(
+            item => item.orderItemStatus === "RETURNED"
+        )
+
+        if(allReturned){
+            order.status = "RETURNED"
+        } else if (someReturned){
+            order.status = "PARTIALLY_RETURNED"
+        }
+
+        await order.save()
 
         return {
             success: true,

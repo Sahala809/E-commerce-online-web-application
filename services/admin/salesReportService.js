@@ -6,7 +6,6 @@ export const salesReportService = async (filters = {}) => {
     try {
         const period = filters.period || "weekly";
 
-        // PAGINATION
         const page = Math.max(1, parseInt(filters.page, 10) || 1);
         const limit = 5;
 
@@ -153,9 +152,7 @@ export const salesReportService = async (filters = {}) => {
                     if (!productSales.has(productId)) {
                         productSales.set(productId, {
                             productName: item.productId.productName,
-                            image: item.variantId?.images?.[0]
-                                ? `/uploads/variants/${item.variantId.images[0]}`
-                                : "",
+                            image: item.variantId?.images?.[0] || "",
                             totalSold: 0,
                             revenue: 0
                         });

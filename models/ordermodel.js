@@ -21,7 +21,8 @@ const orderSchema = new mongoose.Schema(
                 "OUT_FOR_DELIVERY",
                 "DELIVERED",
                 "CANCELLED",
-                "RETURNED"
+                "RETURNED",
+                "PARTIALLY_RETURNED"
             ],
             default: "PLACED"
         },

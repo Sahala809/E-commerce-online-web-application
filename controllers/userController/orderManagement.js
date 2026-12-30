@@ -83,9 +83,17 @@ export const loadOrders = async (req, res) => {
             return res.redirect("/user/shop");
         }
 
+        const successMessage = req.session.successMessage;
+        const errorMessage = req.session.errorMessage;
+
+        delete req.session.successMessage;
+        delete req.session.errorMessage;
+
         return res.render("user/orders/viewOrders", {
             pageTitle: "My Orders",
-            orders: result.orders
+            orders: result.orders,
+            successMessage,
+            errorMessage
         });
 
     } catch (error) {
@@ -118,9 +126,17 @@ export const loadOrderDetails = async (req, res) => {
             return res.redirect("/user/orders");
         }
 
+        const successMessage = req.session.successMessage;
+        const errorMessage = req.session.errorMessage;
+
+        delete req.session.successMessage;
+        delete req.session.errorMessage;
+
         return res.render("user/orders/orderDetails", {
             pageTitle: "Order Details",
-            order: result.order
+            order: result.order,
+            successMessage,
+            errorMessage
         });
 
     } catch (error) {
@@ -139,27 +155,27 @@ export const cancelOrderItem = async (req, res) => {
 
         const userId = req.session.user;
         const orderId = req.params.orderId;
-        const itemId = req.params.itemId;
+        const orderItemId = req.params.itemId;
 
 
-        // Check login
         if (!userId) {
             req.session.errorMessage = "Please login to continue";
             return res.redirect("/user/login");
         }
 
+
         const cancelReason = req.body.cancelReason;
-        console.log("Cancellation Reason:", cancelReason);
-        // Cancel item
+        
+        
         const result = await cancelOrderItemService(
             userId,
             orderId,
-            itemId,
+            orderItemId,
             cancelReason
         );
 
 
-        // If cancellation failed
+        
         if (!result.success) {
             req.session.errorMessage = result.message;
 
@@ -169,7 +185,7 @@ export const cancelOrderItem = async (req, res) => {
         }
 
 
-        // Success
+        
         req.session.successMessage = result.message;
 
         return res.redirect(

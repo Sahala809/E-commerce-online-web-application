@@ -433,12 +433,11 @@ export const getOrderDetailsService = async (userId, orderId) => {
 export const cancelOrderItemService = async (
     userId,
     orderId,
-    itemId,
+    orderItemId,
     cancelReason
 ) => {
     try {
 
-        // 1. Check whether the order belongs to the logged-in user
         const order = await Order.findOne({
             _id: orderId,
             userId
@@ -452,9 +451,8 @@ export const cancelOrderItemService = async (
         }
 
 
-        // 2. Find the order item
         const orderItem = await OrderItem.findOne({
-            _id: itemId,
+            _id: orderItemId,
             orderId
         });
 
@@ -466,7 +464,6 @@ export const cancelOrderItemService = async (
         }
 
 
-        // 3. Only PLACED items can be cancelled
         if (orderItem.orderItemStatus !== "PLACED") {
             return {
                 success: false,
@@ -474,74 +471,73 @@ export const cancelOrderItemService = async (
             };
         }
 
-        // Check whether refund is applicable
-const isRefundApplicable =
-    order.paymentStatus === "SUCCESS" &&
-    ["ONLINE", "WALLET"].includes(order.paymentMethod);
+        
 
-const unitPrice =
-    Number(orderItem.finalPrice) > 0
-        ? Number(orderItem.finalPrice)
-        : Number(orderItem.price);
+        const isRefundApplicable =
+            order.paymentStatus === "SUCCESS" &&
+            ["ONLINE", "WALLET"].includes(order.paymentMethod);
 
-const refundAmount = isRefundApplicable
-    ? Number((unitPrice * orderItem.quantity).toFixed(2))
-    : 0;
+        const unitPrice =
+            Number(orderItem.finalPrice) > 0
+                ? Number(orderItem.finalPrice)
+                : Number(orderItem.price);
 
-        // 4. Cancel the item and save reason
-if (!cancelReason || !cancelReason.trim()) {
-    return {
-        success: false,
-        message: "Please select a cancellation reason"
-    };
-}
+        const refundAmount = isRefundApplicable
+            ? Number((unitPrice * orderItem.quantity).toFixed(2))
+            : 0;
 
-orderItem.orderItemStatus = "CANCELLED";
-orderItem.cancelReason = cancelReason.trim();
+        
+        if (!cancelReason || !cancelReason.trim()) {
+            return {
+                success: false,
+                message: "Please select a cancellation reason"
+            };
+        }
 
-orderItem.refundAmount = refundAmount;
+        orderItem.orderItemStatus = "CANCELLED";
+        orderItem.cancelReason = cancelReason.trim();
 
-
-try {
-    await orderItem.save();
-    
-} catch (error) {
-    
-    throw error;
-}
+        orderItem.refundAmount = refundAmount;
 
 
-        // Credit refund to user's wallet
-if (refundAmount > 0) {
-
-    let wallet = await Wallet.findOne({
-        userId: order.userId
-    });
-
-    if (!wallet) {
-        wallet = await Wallet.create({
-            userId: order.userId,
-            balance: 0,
-            transactions: []
-        });
-    }
-
-    wallet.balance += refundAmount;
-
-    wallet.transactions.push({
-        type: "CREDIT",
-        amount: refundAmount,
-        description: `Refund for cancelled order item`,
-        status: "SUCCESS",
-        date: new Date()
-    });
-
-    await wallet.save();
-}
+        try {
+            await orderItem.save();
+            
+        } catch (error) {
+            
+            throw error;
+        }
 
 
+        if (refundAmount > 0) {
 
-        // 5. Restore the cancelled quantity to stock
+            let wallet = await Wallet.findOne({
+                userId: order.userId
+            });
+
+            if (!wallet) {
+                wallet = await Wallet.create({
+                    userId: order.userId,
+                    balance: 0,
+                    transactions: []
+                });
+            }
+
+            wallet.balance += refundAmount;
+
+            wallet.transactions.push({
+                type: "CREDIT",
+                amount: refundAmount,
+                description: `Refund for cancelled order item`,
+                status: "SUCCESS",
+                date: new Date()
+            });
+
+            await wallet.save();
+        }
+
+
+
         await Variant.findByIdAndUpdate(
             orderItem.variantId,
             {
@@ -552,14 +548,11 @@ if (refundAmount > 0) {
         );
 
 
-        // 6. Check all items in this order
         const orderItems = await OrderItem.find({
             orderId
         });
 
 
-        // 7. If every item is cancelled,
-        //    mark the complete order as CANCELLED
         const allItemsCancelled = orderItems.every(
             item => item.orderItemStatus === "CANCELLED"
         );
@@ -600,7 +593,6 @@ export const cancelOrderService = async (
 ) => {
     try {
 
-        // 1. Find order belonging to the user
         const order = await Order.findOne({
             _id: orderId,
             userId
@@ -613,7 +605,6 @@ export const cancelOrderService = async (
             };
         }
 
-        // 2. Only PLACED orders can be cancelled
         if (order.status !== "PLACED") {
             return {
                 success: false,
@@ -621,7 +612,6 @@ export const cancelOrderService = async (
             };
         }
 
-        // 3. Validate cancellation reason
         if (!cancelReason || !cancelReason.trim()) {
             return {
                 success: false,
@@ -629,7 +619,6 @@ export const cancelOrderService = async (
             };
         }
 
-        // 4. Find all order items
         const orderItems = await OrderItem.find({
             orderId
         });
@@ -641,7 +630,6 @@ export const cancelOrderService = async (
             };
         }
 
-        // 5. Validate all items before cancelling
         const allItemsPlaced = orderItems.every(
             item => item.orderItemStatus === "PLACED"
         );
@@ -653,7 +641,6 @@ export const cancelOrderService = async (
             };
         }
 
-        // 6. Calculate total refund
         const isRefundApplicable =
             order.paymentStatus === "SUCCESS" &&
             ["ONLINE", "WALLET"].includes(order.paymentMethod);
@@ -680,7 +667,7 @@ export const cancelOrderService = async (
             totalRefund = Number(totalRefund.toFixed(2));
         }
 
-        // 7. Cancel all items and restore stock
+        // Cancel all items and restore stock
         for (const item of orderItems) {
 
             item.orderItemStatus = "CANCELLED";
@@ -698,7 +685,6 @@ export const cancelOrderService = async (
             );
         }
 
-        // 8. Credit refund to wallet
         if (totalRefund > 0) {
 
             let wallet = await Wallet.findOne({
@@ -726,7 +712,6 @@ export const cancelOrderService = async (
             await wallet.save();
         }
 
-        // 9. Update main order
         order.status = "CANCELLED";
         order.cancelReason = cancelReason.trim();
 

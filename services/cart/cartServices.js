@@ -1,6 +1,5 @@
 import Cart from "../../models/cartModel.js";
 import Variant from "../../models/variantModel.js";
-import Product from "../../models/productModel.js";
 
 export const addToCartService = async (
     userId,
@@ -130,7 +129,8 @@ export const loadCartService = async (userId) => {
             discount: 0,
             shippingCharge: 0,
             tax: 0,
-            total: 0
+            total: 0,
+            totalQuantity:0
         };
     }
 

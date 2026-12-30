@@ -108,6 +108,13 @@ const finalTotal = Math.max(
             }
         }
 
+        const errorMessage = req.session.errorMessage;
+        const successMessage = req.session.successMessage;
+
+        delete req.session.errorMessage;
+        delete req.session.successMessage;
+
+
         res.render("user/checkout/checkout",{
             cart: carResult.cart,
 
@@ -120,8 +127,8 @@ const finalTotal = Math.max(
             couponDiscount,
             availableCoupons,
 
-            successMessage: req.session.successMessage,
-            errorMessage: req.session.errorMessage,
+            successMessage,
+            errorMessage,
             userAddresses:userAddresses
                 ? userAddresses.addresses
                 : [],
