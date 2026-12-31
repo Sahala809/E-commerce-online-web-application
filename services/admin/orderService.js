@@ -18,13 +18,8 @@ export const loadOrdersService = async (
         let orders;
 
 
-        // =====================================
-        // SEARCH
-        // =====================================
-
         if (search) {
 
-            // Search users by name or email
             const users = await User.find({
                 $or: [
                     {
@@ -46,15 +41,12 @@ export const loadOrdersService = async (
             const userIds = users.map(user => user._id);
 
 
-            // Get all orders
             const allOrders = await Order.find()
                 .populate("userId", "name email");
 
 
-            // Filter orders by customer or Order ID
             orders = allOrders.filter(order => {
 
-                // Customer name/email match
                 const customerMatch = userIds.some(
                     id =>
                         id.toString() ===
@@ -62,41 +54,33 @@ export const loadOrdersService = async (
                 );
 
 
-                // Order ID match
-const orderId = order._id
-    .toString()
-    .toLowerCase();
+                const orderId = order._id
+                    .toString()
+                    .toLowerCase();
 
-            const shortOrderId = orderId.slice(-8);
+                const shortOrderId = orderId.slice(-8);
 
-            const searchText = search
-                .trim()
-                .toLowerCase()
-                .replace(/^#/, "");
+                const searchText = search
+                    .trim()
+                    .toLowerCase()
+                    .replace(/^#/, "");
 
-            const orderIdMatch =
-                orderId.includes(searchText) ||
-                shortOrderId.includes(searchText);
+                const orderIdMatch =
+                    orderId.includes(searchText) ||
+                    shortOrderId.includes(searchText);
+                    
+                return customerMatch || orderIdMatch;
                 
-            return customerMatch || orderIdMatch;
-            
         });
 
 
         } else {
 
-            // =====================================
-            // NO SEARCH
-            // =====================================
 
             orders = await Order.find()
                 .populate("userId", "name email");
         }
 
-
-        // =====================================
-        // STATUS FILTER
-        // =====================================
 
         if (status) {
 
@@ -106,9 +90,6 @@ const orderId = order._id
         }
 
 
-        // =====================================
-        // SORT
-        // =====================================
 
         if (sort === "newest") {
 
@@ -156,18 +137,10 @@ const orderId = order._id
             startIndex, startIndex + limit
         )
 
-        // =====================================
-        // PENDING ORDERS
-        // =====================================
-
         const pendingOrders = await Order.countDocuments({
             status: "PLACED"
         });
 
-
-        // =====================================
-        // SHIPPED TODAY
-        // =====================================
 
         const startOfDay = new Date();
 
@@ -188,36 +161,20 @@ const orderId = order._id
         });
 
 
-        // =====================================
-        // PROCESSING ORDERS
-        // =====================================
-
         const processingOrders = await Order.countDocuments({
             status: "OUT_FOR_DELIVERY"
         });
 
-
-        // =====================================
-        // RETURNED ITEMS
-        // =====================================
 
         const returnedOrders = await OrderItem.countDocuments({
             orderItemStatus: "RETURNED"
         });
 
 
-        // =====================================
-        // CANCELLED ITEMS
-        // =====================================
-
         const cancelledOrders = await OrderItem.countDocuments({
             orderItemStatus: "CANCELLED"
         });
 
-
-        // =====================================
-        // RETURN RESULT
-        // =====================================
 
         return {
 

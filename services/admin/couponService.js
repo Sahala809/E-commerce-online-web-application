@@ -2,7 +2,6 @@
 import Coupon from "../../models/couponModel.js";
 import { validateCoupon } from "./validationService.js";
 
-// CREATE COUPON
 export const createCouponService = async (couponData) => {
     try {
         const {
@@ -20,7 +19,6 @@ export const createCouponService = async (couponData) => {
             applicableProducts
         } = couponData;
 
-        // Validate all coupon fields
         const validation = validateCoupon(couponData);
 
         if (!validation.isValid) {
@@ -31,7 +29,6 @@ export const createCouponService = async (couponData) => {
             };
         }
 
-        // Prepare validated values
         const normalizedCode = couponCode.trim().toUpperCase();
         const discountValue = Number(discount);
 
@@ -47,7 +44,6 @@ export const createCouponService = async (couponData) => {
         const totalLimit = Number(usageLimit);
         const userLimit = Number(perUserUsageLimit);
 
-        // Check duplicate coupon code
         const existingCoupon = await Coupon.findOne({
             couponCode: normalizedCode
         });
@@ -62,7 +58,6 @@ export const createCouponService = async (couponData) => {
             };
         }
 
-        // Create coupon
         const coupon = new Coupon({
             couponCode: normalizedCode,
             discount: discountValue,

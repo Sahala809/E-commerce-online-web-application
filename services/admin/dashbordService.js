@@ -205,9 +205,7 @@ if (paidOrderItems.length > 0) {
 
                     productName: item.productId.productName,
 
-                    image: item.variantId?.images?.[0]
-    ? `/uploads/variants/${item.variantId.images[0]}`
-    : "",
+                    image: item.variantId.images[0],
 
                     totalSold: 0
                 };

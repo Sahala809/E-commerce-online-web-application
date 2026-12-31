@@ -18,7 +18,6 @@ export const addToCartService = async (
         };
     }
 
-    // Maximum quantity validation
     if (requestedQuantity > MAX_QUANTITY) {
         return {
             success: false,
@@ -35,7 +34,6 @@ export const addToCartService = async (
         };
     }
 
-    // Check stock before adding
     if (variant.stock <= 0) {
         return {
             success: false,
@@ -50,7 +48,6 @@ export const addToCartService = async (
         };
     }
 
-    // Find existing cart
     let cart = await Cart.findOne({ userId });
 
     if (!cart) {
@@ -74,7 +71,6 @@ export const addToCartService = async (
         };
     }
 
-    // Check duplicate variant
     const existingItem = cart.items.find(
         item => item.variantId.toString() === variantId.toString()
     );
@@ -86,13 +82,11 @@ export const addToCartService = async (
         };
     }
 
-    // Calculate total quantity in existing cart
     const totalItems = cart.items.reduce(
         (total, item) => total + Number(item.quantity),
         0
     );
 
-    // Check maximum cart quantity
     if (totalItems + requestedQuantity > MAX_QUANTITY) {
         return {
             success: false,
@@ -100,7 +94,6 @@ export const addToCartService = async (
         };
     }
 
-    // Add new item
     cart.items.push({
         productId,
         variantId,
@@ -138,7 +131,6 @@ export const loadCartService = async (userId) => {
 
     cart.items.forEach((item) => {
 
-        // Product no longer exists
         if (!item.productId) {
 
             item.isOutOfStock = true;

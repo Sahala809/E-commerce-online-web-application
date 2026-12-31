@@ -53,23 +53,23 @@ export const loadCheckout = async (req, res) => {
                 ]
             }).sort({ createdAt: -1 });
 
-        const carResult = await loadCartService(userId);
+        const cartResult = await loadCartService(userId);
 
         const appliedCoupon = req.session.appliedCoupon || null;
 
-const couponDiscount = appliedCoupon
-    ? Number(appliedCoupon.couponDiscount) || 0
-    : 0;
+        const couponDiscount = appliedCoupon
+            ? Number(appliedCoupon.couponDiscount) || 0
+            : 0;
 
-const finalTotal = Math.max(
-    0,
-    carResult.total - couponDiscount
-);
+        const finalTotal = Math.max(
+            0,
+            cartResult.total - couponDiscount
+        );
 
         if (
-            !carResult.cart ||
-            !carResult.cart.items ||
-            carResult.cart.items.length === 0
+            !cartResult.cart ||
+            !cartResult.cart.items ||
+            cartResult.cart.items.length === 0
         ) {
             req.session.errorMessage = "Your cart is empty";
             return res.redirect("/user/cart");
@@ -116,12 +116,12 @@ const finalTotal = Math.max(
 
 
         res.render("user/checkout/checkout",{
-            cart: carResult.cart,
+            cart: cartResult.cart,
 
-            subtotal: carResult.subtotal,
-            discount: carResult.discount,
-            shippingCharge: carResult.shippingCharge,
-            tax: carResult.tax,
+            subtotal: cartResult.subtotal,
+            discount: cartResult.discount,
+            shippingCharge: cartResult.shippingCharge,
+            tax: cartResult.tax,
             total: finalTotal,
             appliedCoupon,
             couponDiscount,
